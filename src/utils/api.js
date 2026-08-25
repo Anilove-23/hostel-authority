@@ -29,6 +29,7 @@ export async function apiFetch(
   const isAuthEndpoint = 
     endpoint.startsWith("/api/auth/") || 
     endpoint.startsWith("/api/authority/login") ||
+    endpoint.startsWith("/api/authority/me") ||
     endpoint.startsWith("/api/authority/refresh");
 
   if (

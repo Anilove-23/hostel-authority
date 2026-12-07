@@ -122,10 +122,14 @@ function Warden() {
   });
 
    
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/");
+  const handleLogout = async () => {
+    try {
+      await apiFetch("/api/authority/logout", { method: "POST" });
+    } catch {
+      // Proceed to clear local session state on legacy view
+    }
+    localStorage.clear();
+    navigate("/login");
   };
   if (loading) {
     return <div className="min-h-screen bg-[#f5f5f5] flex items-center justify-center font-bold text-[#5b0e0e]">Loading Dashboard...</div>;

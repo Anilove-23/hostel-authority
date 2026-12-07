@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/api";
 import { broadcastSessionLogout } from "../utils/sessionSync";
+import { queryClient } from "../utils/queryClient";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import ChiefWardenSidebar from "./ChiefWardenSidebar";
@@ -735,9 +736,15 @@ function ChiefWarden() {
 
   /* ================= LOGOUT ================= */
 
-  function logout() {
-    apiFetch("/api/authority/logout", { method: "POST" }).catch(() => {});
+  async function logout() {
+    try {
+      await apiFetch("/api/authority/logout", { method: "POST" });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Logout failed. Please try again.");
+      return;
+    }
     broadcastSessionLogout();
+    queryClient.clear();
     localStorage.clear();
     navigate("/login");
   }

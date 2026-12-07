@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from "react"
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/api";
 import { broadcastSessionLogout } from "../utils/sessionSync";
+import { queryClient } from "../utils/queryClient";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import WardenSidebar from "./WardenSidebar";
@@ -464,9 +465,15 @@ export default function Warden() {
 
   /* ================= HANDLERS ================= */
 
-  function logout() {
-    apiFetch("/api/authority/logout", { method: "POST" }).catch(() => {});
+  async function logout() {
+    try {
+      await apiFetch("/api/authority/logout", { method: "POST" });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Logout failed. Please try again.");
+      return;
+    }
     broadcastSessionLogout();
+    queryClient.clear();
     localStorage.clear();
     navigate("/login");
   }

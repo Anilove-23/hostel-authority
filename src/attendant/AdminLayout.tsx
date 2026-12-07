@@ -10,8 +10,13 @@ export default function AdminLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  function handleLogout() {
-    apiFetch("/api/authority/logout", { method: "POST" }).catch(() => {});
+  async function handleLogout() {
+    try {
+      await apiFetch("/api/authority/logout", { method: "POST" });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Logout failed. Please try again.");
+      return;
+    }
     broadcastSessionLogout();
     localStorage.clear();
     window.location.href = "/login";

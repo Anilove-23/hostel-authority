@@ -24,17 +24,25 @@ export default function WardensAllotment() {
   const [modalOpen, setModalOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   
+  const [hostels, setHostels] = useState<{ id: string; name: string }[]>([]);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     phone: "",
     hostel: "",
-    hostel_id: "H01", // Default mock or auto-generated
+    hostel_id: "",
   });
 
   useEffect(() => {
     fetchWardens();
+    apiFetch("/api/hostels")
+      .then((res: any) => {
+        if (res?.success && Array.isArray(res.hostels)) {
+          setHostels(res.hostels);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   async function fetchWardens() {
@@ -60,7 +68,7 @@ export default function WardensAllotment() {
         body: JSON.stringify(formData),
       });
       setModalOpen(false);
-      setFormData({ name: "", email: "", password: "", phone: "", hostel: "", hostel_id: "H01" });
+      setFormData({ name: "", email: "", password: "", phone: "", hostel: "", hostel_id: "" });
       fetchWardens();
     } catch (err: any) {
       alert(err.message || "Failed to add warden");
@@ -212,11 +220,15 @@ export default function WardensAllotment() {
                 <select 
                   required 
                   value={formData.hostel} 
-                  onChange={e => setFormData({...formData, hostel: e.target.value})} 
+                  onChange={e => {
+                    const selectedName = e.target.value;
+                    const match = hostels.find(h => h.name === selectedName);
+                    setFormData({...formData, hostel: selectedName, hostel_id: match?.id || ""});
+                  }} 
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#6d0f16]"
                 >
                   <option value="" disabled>Select a hostel</option>
-                  {NITH_HOSTELS.map((h) => (
+                  {(hostels.length > 0 ? hostels : NITH_HOSTELS).map((h) => (
                     <option key={h.id} value={h.name}>{h.name}</option>
                   ))}
                 </select>

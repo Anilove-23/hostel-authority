@@ -1,10 +1,20 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/api";
 import { broadcastSessionLogin } from "../utils/sessionSync";
 
 export default function Login() {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const role = localStorage.getItem("role")?.toLowerCase();
+    const user = localStorage.getItem("user");
+    if (!user || !role) return;
+    const normalized = role === "chief warden" ? "chief-warden" : role === "attendent" ? "attendant" : role;
+    if (normalized === "chief-warden") navigate("/chief-warden", { replace: true });
+    else if (normalized === "warden") navigate("/warden", { replace: true });
+    else if (normalized === "attendant") navigate("/attendant", { replace: true });
+  }, [navigate]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,9 +32,8 @@ export default function Login() {
         body: JSON.stringify({ email, password, forceLogout }),
       });
 
-      if (data.token || data.accessToken) {
-        localStorage.setItem("token", data.token || data.accessToken);
-      }
+      // Tokens live in HttpOnly cookies set by the server — never persist JWTs in localStorage
+      localStorage.removeItem("token");
       localStorage.setItem("user", JSON.stringify(data.user));
       
       const rawRole = data.user.role || data.user.status || "authority";
@@ -33,6 +42,7 @@ export default function Login() {
         normalizedRole = "attendant";
       }
       localStorage.setItem("role", normalizedRole);
+      localStorage.setItem("sessionId", data.sessionId);
 
       // Broadcast login event to other tabs
       broadcastSessionLogin({

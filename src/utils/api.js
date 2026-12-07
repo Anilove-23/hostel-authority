@@ -1,13 +1,31 @@
 const isRenderHost = typeof window !== "undefined" && window.location.hostname.includes("onrender.com");
 const DEFAULT_URL = isRenderHost ? "https://hostel-backend-cveq.onrender.com" : "http://localhost:4000";
 const BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_URL).replace(/\/$/, "");
+let refreshPromise = null;
+
+async function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const sessionId = localStorage.getItem('sessionId');
+      if (!sessionId) throw new Error('Session identifier missing');
+      const response = await fetch(`${BASE_URL}/api/authority/refresh`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-session-id': sessionId },
+        body: '{}',
+      });
+      if (!response.ok) throw new Error('Session refresh failed');
+      return response.json();
+    })().finally(() => { refreshPromise = null; });
+  }
+  return refreshPromise;
+}
 
 export async function apiFetch(
   endpoint,
-  options = {}
+  options = {},
+  retried = false
 ) {
 
-  const token = localStorage.getItem("token");
   const role = localStorage.getItem("role");
 
   const response = await fetch(
@@ -18,7 +36,6 @@ export async function apiFetch(
       headers: {
         "Content-Type": "application/json",
         role: role || "",
-        ...(token ? { Authorization: `Bearer ${token}`, token } : {}),
         ...(options.headers || {}),
       },
     }
@@ -29,13 +46,19 @@ export async function apiFetch(
   const isAuthEndpoint = 
     endpoint.startsWith("/api/auth/") || 
     endpoint.startsWith("/api/authority/login") ||
-    endpoint.startsWith("/api/authority/me") ||
     endpoint.startsWith("/api/authority/refresh");
 
-  if (
-    !isAuthEndpoint &&
-    response.status === 401
-  ) {
+  if (!isAuthEndpoint && response.status === 401 && !retried) {
+    try {
+      await refreshSession();
+      return apiFetch(endpoint, options, true);
+    } catch (_) {
+      localStorage.clear();
+      window.location.href = '/login';
+      throw new Error('Unauthorized');
+    }
+  }
+  if (!isAuthEndpoint && response.status === 401) {
     localStorage.clear();
     window.location.href = "/login";
     throw new Error("Unauthorized");

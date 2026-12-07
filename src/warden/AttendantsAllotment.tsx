@@ -23,13 +23,22 @@ export default function AttendantsAllotment({ assignedHostel }: { assignedHostel
   const [modalOpen, setModalOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   
+  const getWardenHostelId = () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      return user?.hostel_id || "";
+    } catch {
+      return "";
+    }
+  };
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     phone: "",
     hostel: assignedHostel,
-    hostel_id: "H01", // Default mock or extract from user profile
+    hostel_id: getWardenHostelId(),
   });
 
   useEffect(() => {
@@ -56,10 +65,10 @@ export default function AttendantsAllotment({ assignedHostel }: { assignedHostel
       setAdding(true);
       await apiFetch("/api/management/attendants", {
         method: "POST",
-        body: JSON.stringify({ ...formData, hostel: assignedHostel }),
+        body: JSON.stringify({ ...formData, hostel: assignedHostel, hostel_id: formData.hostel_id || getWardenHostelId() }),
       });
       setModalOpen(false);
-      setFormData({ name: "", email: "", password: "", phone: "", hostel: assignedHostel, hostel_id: "H01" });
+      setFormData({ name: "", email: "", password: "", phone: "", hostel: assignedHostel, hostel_id: getWardenHostelId() });
       fetchAttendants();
     } catch (err: any) {
       alert(err.message || "Failed to add attendant");

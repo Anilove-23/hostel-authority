@@ -9,6 +9,7 @@ import ApprovedPage from "./attendant/ApprovedPage";
 import RejectedPage from "./attendant/RejectedPage";
 import { apiFetch } from "./utils/api";
 import { initSessionSync } from "./utils/sessionSync";
+import { queryClient } from "./utils/queryClient";
 import "./App.css";
 
 function useAuth() {
@@ -44,6 +45,7 @@ function useAuth() {
     const cleanupSync = initSessionSync({
       onLogout: () => {
         if (isMounted) {
+          queryClient.clear();
           setAuthState("unauthenticated");
         }
       },
@@ -56,6 +58,7 @@ function useAuth() {
       },
       onRoleConflict: () => {
         if (isMounted) {
+          queryClient.clear();
           localStorage.removeItem("user");
           localStorage.removeItem("role");
           setAuthState("unauthenticated");
@@ -88,6 +91,17 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode;
   }
 
   return children;
+}
+
+function RootRedirect() {
+  const userStr = localStorage.getItem("user");
+  const role = localStorage.getItem("role")?.toLowerCase();
+  if (!userStr || !role) return <Navigate to="/login" replace />;
+  const normalizedRole = role === "chief warden" ? "chief-warden" : role === "attendent" ? "attendant" : role;
+  if (normalizedRole === "chief-warden") return <Navigate to="/chief-warden" replace />;
+  if (normalizedRole === "warden") return <Navigate to="/warden" replace />;
+  if (normalizedRole === "attendant") return <Navigate to="/attendant" replace />;
+  return <Navigate to="/login" replace />;
 }
 
 function App() {
@@ -135,7 +149,7 @@ function App() {
         </Route>
 
         {/* Redirect root based on user status (if logged in, else login) */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<RootRedirect />} />
       </Routes>
     </Router>
   );

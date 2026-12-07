@@ -510,6 +510,7 @@ export default function GuardDevices() {
                     >
                       🛡️ Campus Gate
                     </button>
+                    {/* [HOSTEL GUARD DISABLED]
                     <button
                       type="button"
                       onClick={() => {
@@ -530,6 +531,7 @@ export default function GuardDevices() {
                     >
                       🏢 Hostel Gate
                     </button>
+                    */}
                   </div>
                 </div>
 

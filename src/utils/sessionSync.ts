@@ -33,11 +33,11 @@ export function broadcastSessionLogin(payload: SessionPayload) {
 
   try {
     broadcastChannel?.postMessage(message);
-  } catch (e) {}
+  } catch {}
 
   try {
     localStorage.setItem("session_sync_event", JSON.stringify(message));
-  } catch (e) {}
+  } catch {}
 }
 
 /**
@@ -51,11 +51,11 @@ export function broadcastSessionLogout() {
 
   try {
     broadcastChannel?.postMessage(message);
-  } catch (e) {}
+  } catch {}
 
   try {
     localStorage.setItem("session_sync_event", JSON.stringify(message));
-  } catch (e) {}
+  } catch {}
 }
 
 export interface SessionSyncHandlers {
@@ -116,7 +116,7 @@ export function initSessionSync({ onLogout, onRoleConflict, onLogin }: SessionSy
       try {
         const parsed = JSON.parse(event.newValue);
         handleMessage(parsed);
-      } catch (e) {}
+      } catch {}
     } else if (event.key === "role" && event.newValue === "student") {
       handleMessage({ type: "AUTH_LOGIN", role: "student" });
     }

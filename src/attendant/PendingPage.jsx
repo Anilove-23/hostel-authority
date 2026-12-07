@@ -103,7 +103,7 @@ export default function PendingPage() {
     queryFn: fetchPendingOutpasses,
   });
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => data?.items ?? [], [data?.items]);
   const pagination = data?.pagination ?? {
     page: 1,
     total: 0,

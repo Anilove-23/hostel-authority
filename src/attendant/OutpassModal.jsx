@@ -43,6 +43,15 @@ export default function OutpassModal({
 
   /* ================= PRINT ================= */
 
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function printPDF() {
 
     const w =
@@ -50,6 +59,11 @@ export default function OutpassModal({
         "",
         "_blank"
       );
+
+    if (!w) {
+      alert("Pop-up blocked. Please allow pop-ups to print this outpass.");
+      return;
+    }
 
     const remarksHtml =
       remarks && remarks.length > 0
@@ -63,7 +77,7 @@ export default function OutpassModal({
                   </div>
 
                   <div class="value">
-                    ${r.admin_role || "-"}
+                    ${escapeHtml(r.admin_role || "-")}
                   </div>
 
                   <div class="label" style="margin-top: 10px;">
@@ -71,7 +85,7 @@ export default function OutpassModal({
                   </div>
 
                   <div class="value">
-                    ${r.remark || "-"}
+                    ${escapeHtml(r.remark || "-")}
                   </div>
 
                   <div class="label" style="margin-top: 10px;">
@@ -79,7 +93,7 @@ export default function OutpassModal({
                   </div>
 
                   <div class="value">
-                    ${formatDate(r.created_at)}
+                    ${escapeHtml(formatDate(r.created_at))}
                   </div>
 
                 </div>
@@ -98,7 +112,7 @@ export default function OutpassModal({
         <head>
 
           <title>
-            Outpass ${outpass.id}
+            Outpass ${escapeHtml(outpass.id)}
           </title>
 
           <style>
@@ -174,9 +188,7 @@ export default function OutpassModal({
 
           <div class="subtitle">
             Outpass ID:
-            OP-${String(
-              outpass.id
-            ).padStart(4, "0")}
+            OP-${escapeHtml(String(outpass.id).padStart(4, "0"))}
           </div>
 
           <div class="grid">
@@ -187,7 +199,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.name || outpass.student_name || "-"}
+                ${escapeHtml(outpass.name || outpass.student_name || "-")}
               </div>
             </div>
 
@@ -197,7 +209,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.roll_no || "-"}
+                ${escapeHtml(outpass.roll_no || "-")}
               </div>
             </div>
 
@@ -207,7 +219,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.department || "-"}
+                ${escapeHtml(outpass.department || "-")}
               </div>
             </div>
 
@@ -217,8 +229,8 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.hostel || "-"} /
-                ${outpass.room || outpass.room_no || "-"}
+                ${escapeHtml(outpass.hostel || "-")} /
+                ${escapeHtml(outpass.room || outpass.room_no || "-")}
               </div>
             </div>
 
@@ -228,7 +240,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.outpass_type || "-"}
+                ${escapeHtml(outpass.outpass_type || "-")}
               </div>
             </div>
 
@@ -238,7 +250,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.place_of_visit || "-"}
+                ${escapeHtml(outpass.place_of_visit || "-")}
               </div>
             </div>
 
@@ -248,7 +260,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.purpose || "-"}
+                ${escapeHtml(outpass.purpose || "-")}
               </div>
             </div>
 
@@ -258,7 +270,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${outpass.parent_contact || "-"}
+                ${escapeHtml(outpass.parent_contact || "-")}
               </div>
             </div>
 
@@ -268,9 +280,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${formatDate(
-                  outpass.departure_datetime
-                )}
+                ${escapeHtml(formatDate(outpass.departure_datetime))}
               </div>
             </div>
 
@@ -280,9 +290,7 @@ export default function OutpassModal({
               </div>
 
               <div class="value">
-                ${formatDate(
-                  outpass.arrival_datetime
-                )}
+                ${escapeHtml(formatDate(outpass.arrival_datetime))}
               </div>
             </div>
 
@@ -292,7 +300,7 @@ export default function OutpassModal({
               </div>
 
               <div class="status">
-                ${outpass.outp_status || "-"}
+                ${escapeHtml(outpass.outp_status || "-")}
               </div>
             </div>
 

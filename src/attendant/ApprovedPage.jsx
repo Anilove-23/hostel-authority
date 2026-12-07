@@ -77,7 +77,7 @@ export default function ApprovedPage() {
     placeholderData: keepPreviousData, // avoids a loading flash when flipping pages
   });
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => data?.items ?? [], [data?.items]);
   const pagination = data?.pagination ?? {
     page: 1,
     total: 0,

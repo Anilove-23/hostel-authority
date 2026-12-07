@@ -52,7 +52,7 @@ export async function apiFetch(
     try {
       await refreshSession();
       return apiFetch(endpoint, options, true);
-    } catch (_) {
+    } catch {
       localStorage.clear();
       window.location.href = '/login';
       throw new Error('Unauthorized');

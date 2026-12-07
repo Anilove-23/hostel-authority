@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Smartphone, Search, Trash2, X, Plus, KeyRound, RotateCcw, ShieldCheck, ShieldAlert, Copy, Check, Laptop, History } from "lucide-react";
 import { apiFetch } from "../utils/api";
 
@@ -68,24 +68,24 @@ export default function GuardDevices() {
   const [deviceLogs, setDeviceLogs] = useState<DeviceLog[]>([]);
   const [logsLoading, setLogsLoading] = useState(false);
 
-  useEffect(() => {
-    fetchDevices();
-    fetchHostels();
-  }, []);
-
-  async function fetchHostels() {
+  const fetchHostels = useCallback(async () => {
     try {
       const res = await apiFetch("/api/hostels");
       if (res.success && Array.isArray(res.hostels)) {
         setHostels(res.hostels);
-        if (res.hostels.length > 0 && !selectedHostelId) {
-          setSelectedHostelId(res.hostels[0].id);
+        if (res.hostels.length > 0) {
+          setSelectedHostelId((prev) => prev || res.hostels[0].id);
         }
       }
     } catch {
       // Fallback empty list
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    fetchDevices();
+    fetchHostels();
+  }, [fetchHostels]);
 
   async function fetchDevices() {
     try {

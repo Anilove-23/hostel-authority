@@ -61,7 +61,7 @@ export default function RejectedPage() {
     placeholderData: keepPreviousData, // avoids a loading flash when flipping pages
   });
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => data?.items ?? [], [data?.items]);
   const pagination = data?.pagination ?? {
     page: 1,
     total: 0,
@@ -382,13 +382,3 @@ function StatCard({ title, value }) {
   );
 }
 
-/* ================= INFO ================= */
-
-function Info({ label, value }) {
-  return (
-    <div>
-      <p className="text-xs text-gray-500">{label}</p>
-      <p className="font-medium text-gray-800">{value || "-"}</p>
-    </div>
-  );
-}

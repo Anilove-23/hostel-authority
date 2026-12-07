@@ -4,7 +4,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 
 import OutpassModal from "./OutpassModal";
 import { apiFetch } from "../utils/api";
@@ -20,14 +20,14 @@ import {
   Toast,
 } from "./outpass";
 
-const PENDING_QUERY_KEY = ["outpasses", "pending"];
+const LIMIT = 10;
 
 // ===========================
 // Fetcher — normalizes the API's nested shape:
 // { statusCode, data: { data: [...], pagination: {...} }, message, success }
 // ===========================
-async function fetchPendingOutpasses() {
-  const result = await apiFetch(`/api/students/hostel-status`, {
+async function fetchPendingOutpasses(page) {
+  const result = await apiFetch(`/api/students/hostel-status?page=${page}&limit=${LIMIT}`, {
     method: "POST",
     body: JSON.stringify({ outp_status: "Pending" }),
   });
@@ -81,14 +81,14 @@ export default function PendingPage() {
   // Select all checkbox
   const selectAllRef = useRef(null);
 
-  // Pagination (server only returns one page today; kept for UI wiring)
+  // Pagination
   const [page, setPage] = useState(1);
-  const limit = 10;
+  const limit = LIMIT;
 
   const queryClient = useQueryClient();
 
   // ===========================
-  // Query — cache is persisted to localStorage (see queryClient.js).
+  // Query — cache is persisted in memory.
   // On mount: cached data (if any) renders instantly, then this
   // refetches in the background and swaps in fresh data.
   // ===========================
@@ -99,8 +99,9 @@ export default function PendingPage() {
     error,
     refetch,
   } = useQuery({
-    queryKey: PENDING_QUERY_KEY,
-    queryFn: fetchPendingOutpasses,
+    queryKey: ["outpasses", "pending", page],
+    queryFn: () => fetchPendingOutpasses(page),
+    placeholderData: keepPreviousData,
   });
 
   const items = useMemo(() => data?.items ?? [], [data?.items]);
@@ -256,7 +257,7 @@ export default function PendingPage() {
       setRemarkDialog({ open: false, action: "", ids: [] });
       setSelectedIds([]);
 
-      queryClient.invalidateQueries({ queryKey: PENDING_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ["outpasses"] });
     },
     onError: (err) => {
       setToast({

@@ -100,8 +100,8 @@ export default function AttendantsAllotment({ assignedHostel }: { assignedHostel
   }
 
   const filtered = attendants.filter(a => 
-    a.name.toLowerCase().includes(search.toLowerCase()) || 
-    a.phone.includes(search)
+    (a.name || "").toLowerCase().includes(search.toLowerCase()) || 
+    (a.phone || "").includes(search)
   );
 
   return (
@@ -148,11 +148,11 @@ export default function AttendantsAllotment({ assignedHostel }: { assignedHostel
             </thead>
             <tbody className="divide-y divide-gray-100">
               {loading ? (
-                <tr><td colSpan={5} className="py-8 text-center text-gray-400 text-sm">Loading...</td></tr>
+                <tr><td colSpan={6} className="py-8 text-center text-gray-400 text-sm">Loading...</td></tr>
               ) : error ? (
-                <tr><td colSpan={5} className="py-8 text-center text-red-500 text-sm">{error}</td></tr>
+                <tr><td colSpan={6} className="py-8 text-center text-red-500 text-sm">{error}</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={5} className="py-8 text-center text-gray-400 text-sm">No attendants found.</td></tr>
+                <tr><td colSpan={6} className="py-8 text-center text-gray-400 text-sm">No attendants found.</td></tr>
               ) : (
                 filtered.map(a => (
                   <tr key={a.id} className="hover:bg-gray-50/50 transition">

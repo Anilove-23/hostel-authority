@@ -100,8 +100,8 @@ export default function WardensAllotment() {
   }
 
   const filtered = wardens.filter(w => 
-    w.name.toLowerCase().includes(search.toLowerCase()) || 
-    w.hostel.toLowerCase().includes(search.toLowerCase())
+    (w.name || "").toLowerCase().includes(search.toLowerCase()) || 
+    (w.hostel || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -148,11 +148,11 @@ export default function WardensAllotment() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {loading ? (
-                <tr><td colSpan={5} className="py-8 text-center text-gray-400 text-sm">Loading...</td></tr>
+                <tr><td colSpan={6} className="py-8 text-center text-gray-400 text-sm">Loading...</td></tr>
               ) : error ? (
-                <tr><td colSpan={5} className="py-8 text-center text-red-500 text-sm">{error}</td></tr>
+                <tr><td colSpan={6} className="py-8 text-center text-red-500 text-sm">{error}</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={5} className="py-8 text-center text-gray-400 text-sm">No wardens found.</td></tr>
+                <tr><td colSpan={6} className="py-8 text-center text-gray-400 text-sm">No wardens found.</td></tr>
               ) : (
                 filtered.map(w => (
                   <tr key={w.id} className="hover:bg-gray-50/50 transition">
@@ -222,7 +222,8 @@ export default function WardensAllotment() {
                   value={formData.hostel} 
                   onChange={e => {
                     const selectedName = e.target.value;
-                    const match = hostels.find(h => h.name === selectedName);
+                    const poolList = hostels.length > 0 ? hostels : NITH_HOSTELS;
+                    const match = poolList.find(h => h.name === selectedName);
                     setFormData({...formData, hostel: selectedName, hostel_id: match?.id || ""});
                   }} 
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#6d0f16]"

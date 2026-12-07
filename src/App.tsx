@@ -32,6 +32,7 @@ function useAuth() {
         } else {
           localStorage.removeItem("user");
           localStorage.removeItem("role");
+          localStorage.removeItem("sessionId");
           setAuthState("unauthenticated");
         }
       })
@@ -39,6 +40,7 @@ function useAuth() {
         if (!isMounted) return;
         localStorage.removeItem("user");
         localStorage.removeItem("role");
+        localStorage.removeItem("sessionId");
         setAuthState("unauthenticated");
       });
 
@@ -46,6 +48,9 @@ function useAuth() {
       onLogout: () => {
         if (isMounted) {
           queryClient.clear();
+          localStorage.removeItem("user");
+          localStorage.removeItem("role");
+          localStorage.removeItem("sessionId");
           setAuthState("unauthenticated");
         }
       },
@@ -53,6 +58,7 @@ function useAuth() {
         if (isMounted && data.role !== "student") {
           localStorage.setItem("user", JSON.stringify(data.user));
           localStorage.setItem("role", data.role);
+          if (data.sessionId) localStorage.setItem("sessionId", data.sessionId);
           setAuthState("authenticated");
         }
       },
@@ -61,6 +67,7 @@ function useAuth() {
           queryClient.clear();
           localStorage.removeItem("user");
           localStorage.removeItem("role");
+          localStorage.removeItem("sessionId");
           setAuthState("unauthenticated");
         }
       }

@@ -739,9 +739,11 @@ function ChiefWarden() {
   async function logout() {
     try {
       await apiFetch("/api/authority/logout", { method: "POST" });
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Logout failed. Please try again.");
-      return;
+    } catch (error: any) {
+      if (error?.status !== 401 && error?.status !== 403) {
+        window.alert(error instanceof Error ? error.message : "Logout failed. Please try again.");
+        return;
+      }
     }
     broadcastSessionLogout();
     queryClient.clear();

@@ -46,7 +46,9 @@ export async function apiFetch(
   const isAuthEndpoint = 
     endpoint.startsWith("/api/auth/") || 
     endpoint.startsWith("/api/authority/login") ||
-    endpoint.startsWith("/api/authority/refresh");
+    endpoint.startsWith("/api/authority/refresh") ||
+    endpoint.startsWith("/api/authority/logout") ||
+    endpoint === "/api/authority/me";
 
   if (!isAuthEndpoint && response.status === 401 && !retried) {
     try {
@@ -54,13 +56,17 @@ export async function apiFetch(
       return apiFetch(endpoint, options, true);
     } catch {
       localStorage.clear();
-      window.location.href = '/login';
+      if (window.location.pathname !== "/login") {
+        window.location.href = '/login';
+      }
       throw new Error('Unauthorized');
     }
   }
   if (!isAuthEndpoint && response.status === 401) {
     localStorage.clear();
-    window.location.href = "/login";
+    if (window.location.pathname !== "/login") {
+      window.location.href = "/login";
+    }
     throw new Error("Unauthorized");
   }
 
@@ -90,6 +96,7 @@ export async function apiFetch(
       "Request failed"
     );
     err.data = data;
+    err.status = response.status;
     throw err;
   }
 
